@@ -1,6 +1,6 @@
 # Sumários — Desenvolvimento de Jogos para Plataformas Móveis
 
-Ano letivo 2026/2027. Período de 14 de setembro a 11 de novembro de 2026.
+Ano letivo 2026/2027. Período de 14 de setembro a 30 de novembro de 2026.
 
 ## Horário
 **segunda-feira**: 14h-17h
@@ -102,9 +102,9 @@ O dia 5 de outubro é feriado nacional (Implantação da República).
 
 ## 04/11/2026 — quarta-feira
 
-**Título:** Não hove aula.
+**Título:** Não houve aula
 
-**Descrição:** Não hove aula.
+**Descrição:** Não houve aula.
 
 ## 09/11/2026 — segunda-feira
 
@@ -117,3 +117,33 @@ O dia 5 de outubro é feriado nacional (Implantação da República).
 **Título:** Subcoleções e atualização de documentos
 
 **Descrição:** Modelos de dados para o Firestore, com o identificador do documento excluído da serialização. Subcoleções: criar, ler e atualizar documentos. Navegação com o identificador do documento passado como argumento da rota.
+
+## 16/11/2026 — segunda-feira
+
+**Título:** Navegação
+
+**Descrição:** Navegação e argumentos para passar na navegação. Argumentos opcionais nas rotas de navegação. Distinção entre um argumento ausente e um argumento com valor.
+
+## 18/11/2026 — quarta-feira
+
+**Título:** Execução de exemplo
+
+**Descrição:** Execução, pelos alunos, de mini projecto com firebase.
+
+## 23/11/2026 — segunda-feira
+
+**Título:** Game Loop
+
+**Descrição:** Recursos gráficos da aplicação: imagens em drawable para desenho no ecrã. Criação de game loop com recurso a `SurfaceView`.
+
+## 25/11/2026 — quarta-feira
+
+**Título:** Sprites e vista desenhada no ecrã
+
+**Descrição:** Orientação do ecrã e modo imersivo. Desenho 2D com canvas, bitmaps e sprites. Integração de uma `SurfaceView` no Jetpack Compose através de `AndroidView`.
+
+## 30/11/2026 — segunda-feira
+
+**Título:** Ciclo de jogo, colisão e toque
+
+**Descrição:** Ciclo de jogo numa thread. Colisão por interseção de retângulos. Áudio com `SoundPool`. Desenho de texto no canvas. Eventos de toque com `MotionEvent`.
