@@ -1,6 +1,6 @@
 # Sumários — Desenvolvimento de Jogos para Plataformas Móveis
 
-Ano letivo 2026/2027. Período de 14 de setembro a 30 de novembro de 2026.
+Ano letivo 2026/2027. Período de 14 de setembro a 2 de dezembro de 2026.
 
 ## Horário
 **segunda-feira**: 14h-17h
@@ -147,3 +147,9 @@ O dia 5 de outubro é feriado nacional (Implantação da República).
 **Título:** Ciclo de jogo, colisão e toque
 
 **Descrição:** Ciclo de jogo numa thread. Colisão por interseção de retângulos. Áudio com `SoundPool`. Desenho de texto no canvas. Eventos de toque com `MotionEvent`.
+
+## 02/12/2026 — quarta-feira
+
+**Título:** Clean architecture e injeção de dependências
+
+**Descrição:** Camada de repositórios. Injeção de dependências com Hilt. `Flow` e `callbackFlow`. Estado de uma operação com um tipo selado de resultado: carregamento, sucesso e erro.
