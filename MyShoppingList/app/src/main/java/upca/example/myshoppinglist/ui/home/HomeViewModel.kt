@@ -2,16 +2,23 @@ package upca.example.myshoppinglist.ui.home
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import org.json.JSONObject
 import upca.example.myshoppinglist.TAG
 import upca.example.myshoppinglist.models.Kart
+import upca.example.myshoppinglist.repositories.KartRepository
+import upca.example.myshoppinglist.repositories.ResultWrapper
 import java.io.IOException
+import javax.inject.Inject
 
 
 data class HomeViewState (
@@ -20,41 +27,35 @@ data class HomeViewState (
     var isLoading : Boolean = false
     )
 
-class HomeViewModel : ViewModel() {
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    val kartRepository: KartRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeViewState())
     val uiState: StateFlow<HomeViewState> = _uiState.asStateFlow()
 
     fun fetchKarts () {
-        _uiState.value = _uiState.value.copy(
-            isLoading = true,
-            error =  null)
-        val db = Firebase.firestore
-        val currentUser = Firebase.auth.currentUser
-        currentUser?.uid?.let { userId ->
-            db.collection("karts")
-                .whereArrayContains("userIds", userId)
-                .addSnapshotListener { value, e ->
-                    if (e != null) {
-                        Log.w(TAG, "Listen failed.", e)
-                        _uiState.value = _uiState.value.copy(
-                            isLoading = true,
-                            error =  e.localizedMessage)
-                        return@addSnapshotListener
-                    }
-
-                    val karts = ArrayList<Kart>()
-                    for (doc in value!!) {
-                        val kart = doc.toObject(Kart::class.java)
-                        kart.id = doc.id
-                        karts.add(kart)
-                    }
-                    _uiState.value = _uiState.value.copy(
-                        karts = karts,
-                        isLoading = false,
-                        error =  null)
-                }
-        }
-
+        kartRepository.getAll().onEach {
+            resultWrapper ->
+           when(resultWrapper){
+               is ResultWrapper.Error<*> ->{
+                   _uiState.value = _uiState.value.copy(
+                       isLoading = false,
+                       error =  resultWrapper.message)
+               }
+               is ResultWrapper.Loading<*> -> {
+                   _uiState.value = _uiState.value.copy(
+                       isLoading = true,
+                       error =  null)
+               }
+               is ResultWrapper.Success<*> -> {
+                   _uiState.value = _uiState.value.copy(
+                       karts = resultWrapper.data?:emptyList(),
+                       isLoading = false,
+                       error =  null)
+               }
+           }
+        }.launchIn(viewModelScope)
     }
 }
