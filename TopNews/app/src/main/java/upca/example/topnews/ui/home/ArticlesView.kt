@@ -29,7 +29,8 @@ import kotlin.collections.arrayListOf
 fun ArticlesView(
     modifier: Modifier = Modifier,
     navController: NavController = rememberNavController(),
-    category : String = ""
+    category : String = "",
+    onClickedArticle : (Article)->Unit = {}
 ){
 
     val viewModel : ArticlesViewModel = viewModel()
@@ -38,7 +39,8 @@ fun ArticlesView(
     ArticlesViewContent(
         modifier = modifier,
         uiState = uiState,
-        navController = navController
+        navController = navController,
+        onClickedArticle = onClickedArticle
     )
 
     LaunchedEffect(Unit) {
@@ -51,7 +53,8 @@ fun ArticlesView(
 fun ArticlesViewContent(
     modifier: Modifier = Modifier,
     uiState: ArticlesViewState = ArticlesViewState(),
-    navController: NavController = rememberNavController()
+    navController: NavController = rememberNavController(),
+    onClickedArticle : (Article)->Unit = {}
 ){
 
     when {
@@ -84,6 +87,7 @@ fun ArticlesViewContent(
                     ArticleViewRow(
                         modifier = Modifier
                             .clickable {
+                                onClickedArticle(article)
                                 navController
                                     .navigate(
                                         Screen.ArticleDetail.route

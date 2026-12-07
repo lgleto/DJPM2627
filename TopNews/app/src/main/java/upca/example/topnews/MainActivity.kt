@@ -16,10 +16,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import upca.example.topnews.models.AppDatabase
+import upca.example.topnews.models.Article
+import upca.example.topnews.ui.bookmarks.BookmarksView
 import upca.example.topnews.ui.components.MyBottomBar
 import upca.example.topnews.ui.components.MyTopBar
 import upca.example.topnews.ui.home.ArticleDetailView
@@ -32,10 +39,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val context = LocalContext.current
             val navController = rememberNavController()
             var title by remember { mutableStateOf("Top News") }
             var isBaseScreen by remember { mutableStateOf(true) }
             var topBarActions by remember {mutableStateOf<@Composable () -> Unit>({})}
+            var articleInFocus by remember { mutableStateOf<Article?>(null)}
+            var isArticleInFocusOnDatabase by remember { mutableStateOf(false) }
             TopNewsTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -62,7 +72,16 @@ class MainActivity : ComponentActivity() {
                             topBarActions = {}
                             ArticlesView(
                                 navController = navController,
-                                category = ""
+                                category = "",
+                                onClickedArticle = {
+                                    articleInFocus = it
+                                    GlobalScope.launch(Dispatchers.IO) {
+                                        val article = AppDatabase.getInstance(context).articleDao().getByUrl(articleInFocus!!.url)
+                                        GlobalScope.launch(Dispatchers.Main) {
+                                            isArticleInFocusOnDatabase = (article != null)
+                                        }
+                                    }
+                                }
                             )
                         }
                         composable( route = Screen.Sports.route){
@@ -71,7 +90,16 @@ class MainActivity : ComponentActivity() {
                             topBarActions = {}
                             ArticlesView(
                                 navController = navController,
-                                category = "sports"
+                                category = "sports",
+                                onClickedArticle = {
+                                    articleInFocus = it
+                                    GlobalScope.launch(Dispatchers.IO) {
+                                        val article = AppDatabase.getInstance(context).articleDao().getByUrl(articleInFocus!!.url)
+                                        GlobalScope.launch(Dispatchers.Main) {
+                                            isArticleInFocusOnDatabase = (article != null)
+                                        }
+                                    }
+                                }
                             )
                         }
                         composable( route = Screen.Health.route){
@@ -80,7 +108,16 @@ class MainActivity : ComponentActivity() {
                             topBarActions = {}
                             ArticlesView(
                                 navController = navController,
-                                category = "health"
+                                category = "health",
+                                onClickedArticle = {
+                                    articleInFocus = it
+                                    GlobalScope.launch(Dispatchers.IO) {
+                                        val article = AppDatabase.getInstance(context).articleDao().getByUrl(articleInFocus!!.url)
+                                        GlobalScope.launch(Dispatchers.Main) {
+                                            isArticleInFocusOnDatabase = (article != null)
+                                        }
+                                    }
+                                }
                             )
                         }
                         composable( route = Screen.Technology.route){
@@ -89,7 +126,33 @@ class MainActivity : ComponentActivity() {
                             topBarActions = {}
                             ArticlesView(
                                 navController = navController,
-                                category = "technology"
+                                category = "technology",
+                                onClickedArticle = {
+                                    articleInFocus = it
+                                    GlobalScope.launch(Dispatchers.IO) {
+                                        val article = AppDatabase.getInstance(context).articleDao().getByUrl(articleInFocus!!.url)
+                                        GlobalScope.launch(Dispatchers.Main) {
+                                            isArticleInFocusOnDatabase = (article != null)
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                        composable( route = Screen.Bookmarks.route){
+                            isBaseScreen = true
+                            title = "Bookmarks"
+                            topBarActions = {}
+                            BookmarksView(
+                                navController = navController,
+                                onClickedArticle = {
+                                    articleInFocus = it
+                                    GlobalScope.launch(Dispatchers.IO) {
+                                        val article = AppDatabase.getInstance(context).articleDao().getByUrl(articleInFocus!!.url)
+                                        GlobalScope.launch(Dispatchers.Main) {
+                                            isArticleInFocusOnDatabase = (article != null)
+                                        }
+                                    }
+                                }
                             )
                         }
                         composable( route = Screen.ArticleDetail.route){ backStackEntry ->
@@ -111,6 +174,35 @@ class MainActivity : ComponentActivity() {
                                         contentDescription = "share"
                                     )
                                 }
+                                IconButton(
+                                    onClick = {
+                                        GlobalScope.launch(Dispatchers.IO) {
+                                            if (!isArticleInFocusOnDatabase) {
+                                                AppDatabase
+                                                    .getInstance(context)
+                                                    .articleDao()
+                                                    .insert(articleInFocus!!)
+                                            } else {
+                                                AppDatabase
+                                                    .getInstance(context)
+                                                    .articleDao()
+                                                    .delete(articleInFocus!!)
+                                            }
+                                            GlobalScope.launch(Dispatchers.Main) {
+                                                isArticleInFocusOnDatabase = !isArticleInFocusOnDatabase
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id =
+                                            if (isArticleInFocusOnDatabase)
+                                                R.drawable.baseline_bookmark_24
+                                            else
+                                                R.drawable.outline_bookmark_24),
+                                        contentDescription = "share"
+                                    )
+                                }
                             }
                             ArticleDetailView(
                                 url = url
@@ -128,5 +220,6 @@ sealed class Screen(val route: String) {
     object Sports : Screen("sports")
     object Health : Screen("health")
     object Technology : Screen("technology")
+    object Bookmarks : Screen("bookmarks")
     object ArticleDetail : Screen("article_detail/{title}/{url}")
 }

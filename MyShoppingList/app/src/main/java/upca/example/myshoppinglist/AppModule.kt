@@ -19,7 +19,7 @@ object AppModule {
    @Provides
    @Singleton
    fun firestore() : FirebaseFirestore {
-       val db = Firebase.firestore
+       val db = FirebaseFirestore.getInstance()
        return db
    }
 

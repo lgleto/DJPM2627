@@ -55,6 +55,11 @@ fun MyBottomBar(
             route = Screen.Technology.route,
             icon = R.drawable.microchip_solid_full,
             label = "Technology"
+        ),
+        BottomBarItem(
+            route = Screen.Bookmarks.route,
+            icon = R.drawable.baseline_bookmark_24,
+            label = "Bookmarks"
         )
     )
 
